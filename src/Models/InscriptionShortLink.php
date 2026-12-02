@@ -6,7 +6,6 @@ use Condoedge\Crm\Facades\InscriptionModel;
 use Condoedge\Crm\Facades\InscriptionTypeEnumGlobal;
 use Condoedge\Utils\Models\Model;
 use Illuminate\Support\Facades\Storage;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 /**
  * It's used to create a template for the inscription with certain parameters.
@@ -109,7 +108,8 @@ class InscriptionShortLink extends Model
         $disk = config('kompo.default_storage_disk.image');
 
         if (!Storage::disk($disk)->exists($path)) {
-            $qrCode = QrCode::format('png')->size($size)->generate($this->getInscriptionUrl());
+            // 'qrcode' is bound by simplesoftwareio/simple-qrcode and its f9webltd fork alike; the host app installs one.
+            $qrCode = app('qrcode')->format('png')->size($size)->generate($this->getInscriptionUrl());
 
             Storage::disk($disk)->put($path, $qrCode, 'public');
         }
